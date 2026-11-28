@@ -1,0 +1,1 @@
+pc3_distributed_system/scripts/deploy_pc3_system.sh

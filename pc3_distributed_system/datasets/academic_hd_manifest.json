@@ -1,0 +1,92 @@
+{
+  "MODEL_01_PNEUMONIA": {
+    "name": "Pneumonia & Pulmonary Infiltrates",
+    "modality": "Pediatric Chest Radiography (PA / AP)",
+    "citation": "Kermany, D. S. et al. (2018). Cell, 172(5), 1122-1131. DOI: 10.1016/j.cell.2018.02.010",
+    "region": "Thoracic / Pulmonology",
+    "target_cube": "Python Cube (RabbitMQ)",
+    "train_count": 28,
+    "test_count": 8
+  },
+  "MODEL_02_MELANOMA": {
+    "name": "Cutaneous Melanoma & Dysplastic Nevi",
+    "modality": "Contact Epiluminescence Dermoscopy",
+    "citation": "Tschandl, P. et al. (2018). Nature Scientific Data, 5, 180161. DOI: 10.1038/sdata.2018.161",
+    "region": "Dermatology",
+    "target_cube": "Python Cube (RabbitMQ)",
+    "train_count": 19,
+    "test_count": 8
+  },
+  "MODEL_03_GLIOMA": {
+    "name": "Brain Glioma & Neoplasms",
+    "modality": "Axial Magnetic Resonance Imaging (T1-CE / T2-FLAIR)",
+    "citation": "Menze, B. H. et al. (2015). IEEE TMI, 34(10), 1993-2024. DOI: 10.1109/TMI.2014.2377694",
+    "region": "Neuroradiology",
+    "target_cube": "C++ OpenMP Cube (Port 9020)",
+    "train_count": 14,
+    "test_count": 6
+  },
+  "MODEL_04_RETINOPATHY": {
+    "name": "Diabetic Retinopathy & Exudates",
+    "modality": "Digital Color Fundus Photography",
+    "citation": "Decenciere, E. et al. (2014). Image Anal. Stereol., 33(3), 231-234. DOI: 10.5566/ias.1155",
+    "region": "Ophthalmology / Retina",
+    "target_cube": "Rust Threaded Cube (Port 9040)",
+    "train_count": 22,
+    "test_count": 8
+  },
+  "MODEL_05_CARCINOMA": {
+    "name": "Breast Carcinoma & Masses",
+    "modality": "B-Mode Breast Ultrasonography",
+    "citation": "Al-Dhabyani, W. et al. (2020). Data in Brief, 28, 104863. DOI: 10.1016/j.dib.2019.104863",
+    "region": "Oncology / Senology",
+    "target_cube": "Java ThreadPool Cube (Port 9050)",
+    "train_count": 24,
+    "test_count": 8
+  },
+  "MODEL_06_FRACTURE": {
+    "name": "Musculoskeletal Fractures & Cortical Step-Offs",
+    "modality": "Extremity Plain Radiography",
+    "citation": "Rajpurkar, P. et al. (2018). PLOS Medicine / arXiv:1712.06957 (Stanford MURA)",
+    "region": "Traumatology / Orthopedics",
+    "target_cube": "C++ OpenMP Cube (Port 9020)",
+    "train_count": 19,
+    "test_count": 7
+  },
+  "MODEL_07_COVID19": {
+    "name": "COVID-19 Viral Pneumonitis",
+    "modality": "Chest Computed Tomography & Radiography",
+    "citation": "Chowdhury, M. E. et al. (2020). IEEE Access, 8, 132665-132676. DOI: 10.1109/ACCESS.2020.3010287",
+    "region": "Pulmonology / Infectious Disease",
+    "target_cube": "Python Cube (RabbitMQ)",
+    "train_count": 14,
+    "test_count": 7
+  },
+  "MODEL_08_TUBERCULOSIS": {
+    "name": "Pulmonary Tuberculosis & Cavitary Lesions",
+    "modality": "Digital Chest Radiography (PA)",
+    "citation": "Jaeger, S. et al. (2014). IEEE TMI, 33(2), 233-241. DOI: 10.1109/TMI.2013.2284099 (NIH / Shenzhen)",
+    "region": "Infectious Disease / Mycobacteriology",
+    "target_cube": "Python Cube (RabbitMQ)",
+    "train_count": 22,
+    "test_count": 8
+  },
+  "MODEL_09_CATARACT": {
+    "name": "Ocular Cataract & Lens Opacification",
+    "modality": "Digital Ophthalmic Fundus & Slit-Lamp Photography",
+    "citation": "Clinical Ophthalmic Evaluation Dataset (LOCS III standard)",
+    "region": "Ophthalmology / Anterior Segment",
+    "target_cube": "Go Goroutines Cube (Port 9030)",
+    "train_count": 22,
+    "test_count": 8
+  },
+  "MODEL_10_GLAUCOMA": {
+    "name": "Glaucomatous Optic Neuropathy",
+    "modality": "Digital Optic Nerve Head Photography",
+    "citation": "Decenciere, E. et al. / Clinical Cup-to-Disc Evaluation Standard",
+    "region": "Ophthalmology / Glaucoma",
+    "target_cube": "Go Goroutines Cube (Port 9030)",
+    "train_count": 22,
+    "test_count": 8
+  }
+}

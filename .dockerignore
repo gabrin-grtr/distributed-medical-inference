@@ -1,0 +1,26 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+*.pyo
+*.class
+*.sqlite
+*.sqlite-journal
+*.log
+.env
+.env.*
+
+# Exclude heavy training datasets (inference uses weights + test catalog)
+pc3_distributed_system/datasets/academic_raw
+pc3_distributed_system/datasets/academic_hd_processed
+pc3_distributed_system/datasets/academic_processed
+pc3_distributed_system/datasets/real_raw
+pc3_distributed_system/datasets/real_processed
+
+# Rust local build artifacts
+pc3_distributed_system/workers/worker_ia_cube_rust/target
+pc3_distributed_system/workers/worker_ia_cube_rust/Cargo.lock
+Cargo.lock
+
+# Large PDF reports (not needed in container runtime)
+*.pdf

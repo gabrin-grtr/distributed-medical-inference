@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cubes — System Architecture & Node Inspector</title>
+    <style>
+        :root {
+            --bg-base: #111215;
+            --bg-surface: #18191f;
+            --bg-surface-elevated: #21232b;
+            --border-subtle: #2d3139;
+            --border-focus: #4b5563;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-faint: #6b7280;
+            --accent-normal: #34d399;
+            --accent-danger: #f87171;
+            --accent-info: #60a5fa;
+            --accent-purple: #c084fc;
+            --accent-warning: #fbbf24;
+            --radius-sharp: 3px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            padding: 1.5rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .header-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-link {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 0.45rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .btn-link:hover {
+            background-color: #2a2c37;
+            border-color: var(--border-focus);
+            color: #ffffff;
+        }
+
+        .status-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.55rem;
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            font-size: 0.72rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            color: var(--text-muted);
+        }
+
+        .pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--accent-normal);
+        }
+
+        nav {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.5rem;
+        }
+
+        .nav-btn {
+            background: none;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sharp);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+        }
+
+        .nav-btn:hover {
+            color: var(--text-main);
+            background-color: var(--bg-surface);
+        }
+
+        .nav-btn.active {
+            color: #ffffff;
+            background-color: var(--bg-surface-elevated);
+            border-color: var(--border-subtle);
+        }
+
+        .tab-content {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .tab-content.active {
+            display: flex;
+        }
+
+        .panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 1.25rem;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .panel-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .grid-tech {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .tech-card {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .tech-lang {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            font-size: 0.68rem;
+            font-family: ui-monospace, monospace;
+            padding: 0.15rem 0.4rem;
+            border-radius: var(--radius-sharp);
+            border: 1px solid var(--border-subtle);
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+        }
+
+        .badge-green {
+            background-color: rgba(52, 211, 153, 0.1);
+            border-color: rgba(52, 211, 153, 0.3);
+            color: var(--accent-normal);
+        }
+
+        .badge-blue {
+            background-color: rgba(96, 165, 250, 0.1);
+            border-color: rgba(96, 165, 250, 0.3);
+            color: var(--accent-info);
+        }
+
+        .badge-purple {
+            background-color: rgba(192, 132, 252, 0.1);
+            border-color: rgba(192, 132, 252, 0.3);
+            color: var(--accent-purple);
+        }
+
+        .tech-desc {
+            font-size: 0.77rem;
+            color: var(--text-muted);
+        }
+
+        .tech-meta {
+            font-size: 0.72rem;
+            font-family: ui-monospace, monospace;
+            color: var(--text-faint);
+            margin-top: auto;
+            padding-top: 0.4rem;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .data-table th, .data-table td {
+            padding: 0.65rem 0.85rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .data-table th {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-faint);
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .data-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .code-cell {
+            font-family: ui-monospace, SFMono-Regular, monospace;
+            font-size: 0.75rem;
+            color: var(--text-main);
+        }
+
+        .grid-db {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .db-card {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .db-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .db-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .db-stat {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin: 0.2rem 0;
+        }
+
+        .db-stat-num {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .db-stat-label {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        .db-details {
+            font-size: 0.75rem;
+            color: var(--text-faint);
+            font-family: ui-monospace, monospace;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-brand">
+        <div class="header-title">
+            <span>AI Cubes</span>
+            <span class="badge badge-green">Heterogeneous Cluster</span>
+        </div>
+        <div class="header-subtitle">
+            System architecture, active computing nodes, and distributed database connectivity
+        </div>
+    </div>
+    <div class="header-actions">
+        <div class="status-pills">
+            <span class="pill"><span class="pill-dot"></span> PostgreSQL 15</span>
+            <span class="pill"><span class="pill-dot"></span> MariaDB 10.11</span>
+            <span class="pill"><span class="pill-dot"></span> SQLite 3</span>
+            <span class="pill"><span class="pill-dot"></span> RabbitMQ 5672</span>
+            <span class="pill"><span class="pill-dot"></span> TCP 9000</span>
+        </div>
+        <a href="/" class="btn-link">← Diagnostic Workstation</a>
+    </div>
+</header>
+
+<nav>
+    <button class="nav-btn active" onclick="switchTab('nodes')">1. Heterogeneous Computing Nodes</button>
+    <button class="nav-btn" onclick="switchTab('databases')">2. Distributed Databases & Middleware</button>
+    <button class="nav-btn" onclick="switchTab('clients')">3. Client Applications & Ports Matrix</button>
+</nav>
+
+<main>
+    <!-- TAB 1: NODES & ARCHITECTURE -->
+    <section id="tab-nodes" class="tab-content active">
+        <!-- Tech Stack Cards -->
+        <div class="grid-tech">
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>Python 3.14</span>
+                    <span class="badge badge-blue">AMQP Pool</span>
+                </div>
+                <div class="tech-desc">
+                    Analytical CNN matrix backpropagation without external machine learning frameworks. Processes thoracic and cutaneous imaging.
+                </div>
+                <div class="tech-meta">Nodes: CUBE_PYTHON_01, CUBE_PYTHON_02 (Replica)</div>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>C++17 OpenMP</span>
+                    <span class="badge badge-purple">Port 9020</span>
+                </div>
+                <div class="tech-desc">
+                    Multi-core parallel SIMD execution for high-throughput tensor convolutions. Specialized in neuro-oncology and skeletal fractures.
+                </div>
+                <div class="tech-meta">Node: CUBE_CPP_01 (TCP Socket)</div>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>Go 1.22</span>
+                    <span class="badge badge-green">Port 9030</span>
+                </div>
+                <div class="tech-desc">
+                    Lightweight Goroutines and channel pipelines for concurrent ophthalmology scans (cataract and glaucomatous neuropathy).
+                </div>
+                <div class="tech-meta">Node: CUBE_GO_01 (TCP Socket)</div>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>Rust 2021</span>
+                    <span class="badge badge-blue">Port 9040</span>
+                </div>
+                <div class="tech-desc">
+                    Zero-cost abstractions with memory-safe multi-threading. Specialized in diabetic retinopathy fundus diagnostics.
+                </div>
+                <div class="tech-meta">Node: CUBE_RUST_01 (TCP Socket)</div>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>Java 25</span>
+                    <span class="badge badge-purple">Port 9050</span>
+                </div>
+                <div class="tech-desc">
+                    Concurrent ThreadPool and virtual threads for high-resolution breast ultrasound and oncology mass detection.
+                </div>
+                <div class="tech-meta">Node: CUBE_JAVA_01 (TCP Socket)</div>
+            </div>
+        </div>
+
+        <!-- Live Load Balancer Table -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Active Cluster Nodes & Load Balancer Routing</div>
+                    <div class="panel-desc">Monitored in real time via Gateway Load Balancer</div>
+                </div>
+                <button class="btn-link" onclick="loadClusterNodes()">Refresh Status</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table" id="tbl-nodes">
+                    <thead>
+                        <tr>
+                            <th>Node Identifier</th>
+                            <th>Language & Stack</th>
+                            <th>Transport</th>
+                            <th>Endpoint</th>
+                            <th>Specialized Pathology Scope</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Querying cluster load balancer...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: DATABASES & MIDDLEWARE -->
+    <section id="tab-databases" class="tab-content">
+        <div class="grid-db">
+            <div class="db-card">
+                <div class="db-header">
+                    <span class="db-title">PostgreSQL 15</span>
+                    <span class="badge badge-green">BD1 Diagnostics</span>
+                </div>
+                <div class="db-stat">
+                    <span class="db-stat-num" id="pg-count-val">—</span>
+                    <span class="db-stat-label">Diagnostic Records</span>
+                </div>
+                <div class="db-details">Port 5432 · Tab-isolated session persistence</div>
+            </div>
+
+            <div class="db-card">
+                <div class="db-header">
+                    <span class="db-title">MariaDB 10.11</span>
+                    <span class="badge badge-blue">BD2 Validation</span>
+                </div>
+                <div class="db-stat">
+                    <span class="db-stat-num" id="maria-count-val">—</span>
+                    <span class="db-stat-label">Security Audits</span>
+                </div>
+                <div class="db-details">Port 3306 · Cryptographic client authentication</div>
+            </div>
+
+            <div class="db-card">
+                <div class="db-header">
+                    <span class="db-title">SQLite 3</span>
+                    <span class="badge badge-purple">BD3 Telemetry</span>
+                </div>
+                <div class="db-stat">
+                    <span class="db-stat-num" id="sqlite-count-val">—</span>
+                    <span class="db-stat-label">Heartbeat Logs</span>
+                </div>
+                <div class="db-details">Local DB · Node state and process metrics</div>
+            </div>
+
+            <div class="db-card">
+                <div class="db-header">
+                    <span class="db-title">RabbitMQ 3.12</span>
+                    <span class="badge badge-green">AMQP Broker</span>
+                </div>
+                <div class="db-stat">
+                    <span class="db-stat-num">5672</span>
+                    <span class="db-stat-label">AMQP Port</span>
+                </div>
+                <div class="db-details">Decoupled async RPC queues with round-robin</div>
+            </div>
+        </div>
+
+        <!-- Recent Diagnostic Persistence -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Recent Clinical Records (PostgreSQL 15 — Database 1)</div>
+                    <div class="panel-desc">Table: diagnostic_history</div>
+                </div>
+                <button class="btn-link" onclick="loadDatabaseTables()">Refresh Records</button>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table" id="tbl-pg-records">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Client Terminal</th>
+                            <th>Target Model</th>
+                            <th>Verdict</th>
+                            <th>Confidence</th>
+                            <th>Assigned Cube</th>
+                            <th>Latency</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Loading database records...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Authorized Terminals (MariaDB) -->
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Authorized Client Terminals (MariaDB 10.11 — Database 2)</div>
+                    <div class="panel-desc">Table: authorized_clients</div>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table" id="tbl-maria-records">
+                    <thead>
+                        <tr>
+                            <th>Client ID</th>
+                            <th>Description</th>
+                            <th>Cryptographic Access Token</th>
+                            <th>Active Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Loading authorization catalog...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 3: CLIENTS & PORTS MATRIX -->
+    <section id="tab-clients" class="tab-content">
+        <div class="grid-tech">
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>Web Browser Client</span>
+                    <span class="badge badge-green">HTTP 8080</span>
+                </div>
+                <div class="tech-desc">
+                    Session-isolated diagnostic workstation served by the native socket HTTP server without third-party frameworks.
+                </div>
+                <div class="tech-meta">Access: http://localhost:8080/</div>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>PC Desktop Workstation</span>
+                    <span class="badge badge-blue">TCP 9000</span>
+                </div>
+                <div class="tech-desc">
+                    Standalone PC client with raw socket streaming and session UUID isolation. Available in Python (Tkinter) and Java (Swing).
+                </div>
+                <div class="tech-meta">Launcher: python3 run_desktop_app.py</div>
+            </div>
+
+            <div class="tech-card">
+                <div class="tech-lang">
+                    <span>Android Mobile App</span>
+                    <span class="badge badge-purple">TCP 9000</span>
+                </div>
+                <div class="tech-desc">
+                    Native Kotlin Android application with asynchronous Coroutine socket communication. Fully compiled APK deliverable.
+                </div>
+                <div class="tech-meta">Package: AICubes_Clinical_Client.apk</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <div class="panel-title">Cluster Ports and Protocols Matrix</div>
+                    <div class="panel-desc">Full networking reference for distributed nodes</div>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Component / Service</th>
+                            <th>Port</th>
+                            <th>Protocol</th>
+                            <th>Role in Heterogeneous Ecosystem</th>
+                            <th>Operational State</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="code-cell">Gateway TCP Server</td>
+                            <td class="code-cell">9000</td>
+                            <td>Raw TCP Socket</td>
+                            <td>PC Desktop & Android Mobile client endpoints</td>
+                            <td><span class="badge badge-green">ONLINE</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">Gateway Web Server</td>
+                            <td class="code-cell">8080</td>
+                            <td>HTTP/1.1 Socket</td>
+                            <td>Web Clinical Workstation & Inspector API</td>
+                            <td><span class="badge badge-green">ONLINE</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">C++17 AI Cube</td>
+                            <td class="code-cell">9020</td>
+                            <td>TCP Socket</td>
+                            <td>OpenMP SIMD acceleration for Glioma & Fracture</td>
+                            <td><span class="badge badge-green">READY</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">Go 1.22 AI Cube</td>
+                            <td class="code-cell">9030</td>
+                            <td>TCP Socket</td>
+                            <td>Goroutines for Cataract & Glaucoma evaluation</td>
+                            <td><span class="badge badge-green">READY</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">Rust 2021 AI Cube</td>
+                            <td class="code-cell">9040</td>
+                            <td>TCP Socket</td>
+                            <td>Safe multi-threading for Diabetic Retinopathy</td>
+                            <td><span class="badge badge-green">READY</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">Java 25 AI Cube</td>
+                            <td class="code-cell">9050</td>
+                            <td>TCP Socket</td>
+                            <td>Virtual threads for Breast Carcinoma detection</td>
+                            <td><span class="badge badge-green">READY</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">RabbitMQ Broker</td>
+                            <td class="code-cell">5672</td>
+                            <td>AMQP 0-9-1</td>
+                            <td>Asynchronous message routing and worker pooling</td>
+                            <td><span class="badge badge-green">ONLINE</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">PostgreSQL 15 (BD1)</td>
+                            <td class="code-cell">5432</td>
+                            <td>PostgreSQL Wire</td>
+                            <td>Diagnostic history & per-session analytics</td>
+                            <td><span class="badge badge-green">ONLINE</span></td>
+                        </tr>
+                        <tr>
+                            <td class="code-cell">MariaDB 10.11 (BD2)</td>
+                            <td class="code-cell">3306</td>
+                            <td>MySQL Wire</td>
+                            <td>Client authorization tokens and security validation</td>
+                            <td><span class="badge badge-green">ONLINE</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        
+        event.currentTarget.classList.add('active');
+        document.getElementById('tab-' + tabId).classList.add('active');
+
+        if (tabId === 'nodes') loadClusterNodes();
+        if (tabId === 'databases') loadDatabaseTables();
+    }
+
+    async function loadClusterNodes() {
+        try {
+            const res = await fetch('/api/load-balancer/status');
+            if (!res.ok) return;
+            const nodes = await res.json();
+            const tbody = document.querySelector('#tbl-nodes tbody');
+            tbody.innerHTML = '';
+
+            nodes.forEach(n => {
+                const isHealthy = n.is_healthy;
+                const badge = isHealthy 
+                    ? '<span class="badge badge-green">HEALTHY</span>' 
+                    : '<span class="badge" style="color: var(--accent-danger);">OFFLINE</span>';
+                const models = (n.specialized_models || []).join(', ') || 'General Ingestion';
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="code-cell"><strong>${n.node_id}</strong></td>
+                        <td>${n.language || 'Native'}</td>
+                        <td><span class="badge badge-blue">${n.transport || 'TCP'}</span></td>
+                        <td class="code-cell">${n.endpoint || '—'}</td>
+                        <td style="font-size: 0.76rem; color: var(--text-muted);">${models}</td>
+                        <td>${badge}</td>
+                    </tr>
+                `;
+            });
+        } catch (e) {
+            console.error('Error fetching cluster nodes:', e);
+        }
+    }
+
+    async function loadDatabaseTables() {
+        try {
+            const res = await fetch('/api/inspector/databases');
+            if (!res.ok) return;
+            const data = await res.json();
+
+            // Counts
+            document.getElementById('pg-count-val').innerText = data.bd1_postgres?.tables?.diagnostic_history || '0';
+            document.getElementById('maria-count-val').innerText = data.bd2_mariadb?.tables?.validation_audits || '0';
+            document.getElementById('sqlite-count-val').innerText = data.bd3_sqlite?.tables?.node_heartbeats || '0';
+
+            // Postgres Table
+            const pgRows = data.bd1_postgres?.sample_records?.diagnostic_history || [];
+            const pgTbody = document.querySelector('#tbl-pg-records tbody');
+            pgTbody.innerHTML = '';
+            if (pgRows.length === 0) {
+                pgTbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted);">No records found in database.</td></tr>';
+            } else {
+                pgRows.forEach(r => {
+                    const isPos = (r.diagnosis || '').includes('PATOLOGIA') || (r.diagnosis || '').includes('PATHOLOGY');
+                    const verdictColor = isPos ? 'var(--accent-danger)' : 'var(--accent-normal)';
+                    const reqShort = (r.request_id || r.image_uuid || '').substring(0, 10);
+                    pgTbody.innerHTML += `
+                        <tr>
+                            <td class="code-cell">${reqShort}…</td>
+                            <td><span class="badge">${r.client_id || 'CLI'}</span></td>
+                            <td class="code-cell">${r.model_id || '—'}</td>
+                            <td style="font-weight: 600; color: ${verdictColor};">${r.diagnosis || 'NORMAL'}</td>
+                            <td>${(parseFloat(r.confidence_score || 0) * 100).toFixed(1)}%</td>
+                            <td><span class="badge badge-purple">${r.worker_node_id || 'CUBE'}</span></td>
+                            <td>${r.inference_latency_ms || 0} ms</td>
+                            <td style="font-size: 0.72rem; color: var(--text-faint);">${(r.created_at || '').substring(0, 19)}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // MariaDB Table
+            const mariaRows = data.bd2_mariadb?.sample_records?.authorized_clients || [];
+            const mariaTbody = document.querySelector('#tbl-maria-records tbody');
+            mariaTbody.innerHTML = '';
+            mariaRows.forEach(r => {
+                mariaTbody.innerHTML += `
+                    <tr>
+                        <td class="code-cell"><strong>${r.client_id}</strong></td>
+                        <td>${r.client_name || 'Authorized Terminal'}</td>
+                        <td class="code-cell" style="color: var(--accent-info);">${r.auth_token || '—'}</td>
+                        <td><span class="badge badge-green">AUTHORIZED</span></td>
+                    </tr>
+                `;
+            });
+
+        } catch (e) {
+            console.error('Error fetching database inspection:', e);
+        }
+    }
+
+    // Initial load
+    window.addEventListener('DOMContentLoaded', () => {
+        loadClusterNodes();
+    });
+</script>
+
+</body>
+</html>

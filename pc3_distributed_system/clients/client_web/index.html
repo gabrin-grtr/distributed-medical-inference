@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Cubes — Clinical Diagnostic Workstation</title>
+    <style>
+        :root {
+            --bg-base: #111215;
+            --bg-surface: #18191f;
+            --bg-surface-elevated: #21232b;
+            --bg-subtle: rgba(255, 255, 255, 0.03);
+            --bg-subtle-hover: rgba(255, 255, 255, 0.06);
+            --border-subtle: #2d3039;
+            --border-hover: #454955;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-tertiary: #6b7280;
+            --accent-normal: #34d399;
+            --accent-pathology: #f87171;
+            --radius-sharp: 3px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(180deg, #18191f 0%, #131418 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1.1rem 2.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: baseline;
+            gap: 0.85rem;
+        }
+
+        .header-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+        }
+
+        .header-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .session-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            padding: 0.35rem 0.75rem;
+            border-radius: var(--radius-sharp);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .session-dot {
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-normal);
+            border-radius: 1px;
+        }
+
+        .btn-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.82rem;
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            background: transparent;
+            transition: all 0.2s ease;
+        }
+
+        .btn-link:hover {
+            color: var(--text-primary);
+            border-color: var(--border-hover);
+            background: var(--bg-subtle-hover);
+        }
+
+        /* Workspace Grid */
+        main {
+            flex: 1;
+            padding: 2rem 2.5rem;
+            max-width: 1480px;
+            margin: 0 auto;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 460px 1fr;
+            gap: 2rem;
+        }
+
+        .panel {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 1.6rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.3rem;
+        }
+
+        .panel-heading {
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .field-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            font-size: 0.88rem;
+            outline: none;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        select:hover {
+            border-color: var(--border-hover);
+        }
+
+        select:focus {
+            border-color: var(--text-secondary);
+        }
+
+        /* Image Viewport */
+        .scan-frame {
+            background: #090a0c;
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            height: 290px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-preview {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: opacity 0.25s ease;
+        }
+
+        .scan-tag {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(17, 18, 21, 0.88);
+            border: 1px solid var(--border-subtle);
+            padding: 0.25rem 0.55rem;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-family: monospace;
+            border-radius: 2px;
+        }
+
+        .case-meta {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 0.85rem 1rem;
+            font-size: 0.82rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .case-meta-row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .case-citation {
+            font-size: 0.74rem;
+            color: var(--text-tertiary);
+            font-style: italic;
+        }
+
+        /* Action Button */
+        .btn-diagnose {
+            width: 100%;
+            padding: 0.95rem;
+            background: linear-gradient(180deg, #2a2d36 0%, #1e2026 100%);
+            border: 1px solid var(--border-hover);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            border-radius: var(--radius-sharp);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-diagnose:hover:not(:disabled) {
+            background: linear-gradient(180deg, #373b47 0%, #252830 100%);
+            border-color: #5d6373;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-diagnose:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Diagnostic Results Section */
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .verdict-banner {
+            padding: 1.6rem 2rem;
+            border-radius: var(--radius-sharp);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface-elevated);
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            transition: all 0.35s ease;
+        }
+
+        .verdict-banner.normal {
+            border-color: rgba(52, 211, 153, 0.4);
+            background: linear-gradient(180deg, rgba(52, 211, 153, 0.06) 0%, rgba(24, 25, 31, 0.8) 100%);
+        }
+
+        .verdict-banner.pathology {
+            border-color: rgba(248, 113, 113, 0.4);
+            background: linear-gradient(180deg, rgba(248, 113, 113, 0.06) 0%, rgba(24, 25, 31, 0.8) 100%);
+        }
+
+        .verdict-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-tertiary);
+        }
+
+        .verdict-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .verdict-normal-text {
+            color: #34d399;
+        }
+
+        .verdict-pathology-text {
+            color: #f87171;
+        }
+
+        .metrics-columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .metric-cell {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .metric-cell-title {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .metric-cell-value {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .findings-card {
+            background-color: var(--bg-surface-elevated);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 1.2rem 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .findings-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .findings-body {
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* History Table */
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        .history-table th {
+            text-align: left;
+            padding: 0.55rem 0.75rem;
+            color: var(--text-tertiary);
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .history-table td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        .history-table tr:hover td {
+            background-color: var(--bg-subtle-hover);
+            color: var(--text-primary);
+        }
+
+        .tag-status {
+            padding: 0.15rem 0.45rem;
+            border-radius: 2px;
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .tag-pos {
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .tag-neg {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .tag-indeterminate {
+            background: rgba(148, 163, 184, 0.12);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+
+        .verdict-banner.indeterminate {
+            border-color: rgba(148, 163, 184, 0.4);
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.35) 0%, rgba(15, 23, 42, 0.55) 100%);
+        }
+
+        .verdict-indeterminate-text {
+            color: #94a3b8;
+        }
+
+        .node-group-sep {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            width: 100%;
+            margin: 0.2rem 0;
+            font-size: 0.66rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+        }
+
+        .node-group-sep::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Node Orchestration & Quorum Consensus */
+        .node-control-bar {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 0.85rem 1.1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .node-control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .node-control-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .quorum-badge {
+            font-size: 0.7rem;
+            font-family: ui-monospace, monospace;
+            padding: 0.15rem 0.5rem;
+            border-radius: var(--radius-sharp);
+            background-color: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--accent-normal);
+            letter-spacing: 0.02em;
+        }
+
+        .quorum-badge.outage {
+            background-color: rgba(248, 113, 113, 0.15);
+            border-color: rgba(248, 113, 113, 0.4);
+            color: var(--accent-danger);
+        }
+
+        .node-control-actions {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .btn-micro {
+            background-color: var(--bg-surface-elevated);
+            color: var(--text-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sharp);
+            padding: 0.2rem 0.55rem;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-micro:hover {
+            color: var(--text-main);
+            border-color: var(--border-focus);
+        }
+
+        .node-toggle-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .node-btn {
+            background-color: #1a1c23;
+            border: 1px solid #333742;
+            border-radius: var(--radius-sharp);
+            padding: 0.45rem 0.85rem;
+            font-size: 0.77rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.15s ease-in-out;
+            color: #9ca3af;
+        }
+
+        .node-btn.active {
+            background-color: #1e252b;
+            border-color: #34d399;
+            color: #f3f4f6;
+            box-shadow: 0 0 10px rgba(52, 211, 153, 0.18);
+        }
+
+        .node-btn.disabled {
+            background-color: #111215;
+            border-color: #374151;
+            color: #4b5563;
+            opacity: 0.55;
+            border-style: dashed;
+        }
+
+        .node-btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .node-led {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: #4b5563;
+            transition: background-color 0.2s, box-shadow 0.2s;
+        }
+
+        .node-btn.active .node-led {
+            background-color: #34d399;
+            box-shadow: 0 0 6px #34d399;
+        }
+
+        .outage-alert {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #f87171;
+            padding: 0.5rem 0.85rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            border-radius: var(--radius-sharp);
+            letter-spacing: 0.02em;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand">
+            <div class="header-title">AI Cubes</div>
+            <div class="header-subtitle">Clinical Diagnostic Workstation</div>
+        </div>
+        <div class="header-controls">
+            <div class="session-pill" id="sessionPill" title="Tab-isolated session instance">
+                <div class="session-dot"></div>
+                <span id="txtSessionId">SESS-INIT</span>
+                <span style="opacity: 0.4;">|</span>
+                <span id="txtRequestCount">0 tests</span>
+            </div>
+            <a href="/inspector" class="btn-link">Inspection Console</a>
+        </div>
+    </header>
+
+    <!-- Dynamic Node Orchestration & Quorum Consensus Control -->
+    <div class="node-control-bar">
+        <div class="node-control-header">
+            <div class="node-control-title">
+                <span>Cluster Node Orchestration & Quorum Consensus</span>
+                <span id="txtQuorumStatus" class="quorum-badge">Checking Nodes...</span>
+            </div>
+            <div class="node-control-actions">
+                <button class="btn-micro" onclick="toggleAllNodes(true)">Enable All</button>
+                <button class="btn-micro" onclick="toggleAllNodes(false)">Disable All</button>
+            </div>
+        </div>
+        <div class="node-toggle-group" id="nodeToggleContainer">
+            <!-- Node Toggle Pills Loaded Dynamically -->
+        </div>
+        <div id="outageAlertBanner" class="outage-alert" style="display: none;">
+            ⚠️ ALL COMPUTE NODES DISABLED — CLUSTER SERVICES ARE CURRENTLY DOWN. ACTIVATE AT LEAST ONE NODE TO RESTORE DIAGNOSTICS.
+        </div>
+    </div>
+
+    <main>
+        <!-- Left Panel: Controls and Scan Selection -->
+        <section class="panel">
+            <div class="panel-heading">
+                <span class="panel-title">1. Clinical Study & Pathology</span>
+                <span id="lblModelTech" style="font-size: 0.74rem; color: var(--text-tertiary);">512×512 HD</span>
+            </div>
+
+            <!-- Pathology Selector -->
+            <div class="field-group">
+                <label for="selectModel" class="field-label">Target Pathology</label>
+                <select id="selectModel" onchange="onModelChanged()">
+                    <option value="MODEL_01_PNEUMONIA">Pneumonia & Pulmonary Infiltrates (Chest X-Ray)</option>
+                    <option value="MODEL_02_MELANOMA">Cutaneous Melanoma (Dermoscopy)</option>
+                    <option value="MODEL_03_GLIOMA">Brain Glioma (MRI T1/T2)</option>
+                    <option value="MODEL_04_RETINOPATHY">Diabetic Retinopathy (Digital Fundus)</option>
+                    <option value="MODEL_05_CARCINOMA">Breast Carcinoma (B-Mode Ultrasound)</option>
+                    <option value="MODEL_06_FRACTURE">Bone Fracture (Extremity X-Ray)</option>
+                    <option value="MODEL_07_COVID19">COVID-19 Viral Pneumonitis (Chest CT / X-Ray)</option>
+                    <option value="MODEL_08_TUBERCULOSIS">Pulmonary Tuberculosis (Chest X-Ray)</option>
+                    <option value="MODEL_09_CATARACT">Ocular Cataract (Slit-Lamp)</option>
+                    <option value="MODEL_10_GLAUCOMA">Glaucoma (Optic Disc Photography)</option>
+                </select>
+            </div>
+
+            <!-- Test Sample Selector -->
+            <div class="field-group">
+                <label for="selectCase" class="field-label">Preset Hold-Out Test Scan</label>
+                <select id="selectCase" onchange="onCaseChanged()">
+                    <option value="">Loading test cases...</option>
+                </select>
+            </div>
+
+            <!-- Image Viewport -->
+            <div class="scan-frame">
+                <img id="imgScanPreview" class="scan-preview" src="" alt="Medical Scan">
+                <div class="scan-tag" id="scanResolutionBadge">512 × 512 HD</div>
+            </div>
+
+            <!-- Case Metadata Card -->
+            <div class="case-meta" id="caseMetaBox">
+                <div class="case-meta-row">
+                    <span style="color: var(--text-secondary);" id="lblCaseLabel">Reference: Loading...</span>
+                    <span style="color: var(--text-tertiary);" id="lblCaseId">ID: —</span>
+                </div>
+                <div class="case-citation" id="lblCaseCitation">Source: Peer-reviewed academic dataset</div>
+            </div>
+
+            <!-- Load Balancer Policy -->
+            <div class="field-group">
+                <label for="selectLbPolicy" class="field-label">Load Balancer Policy</label>
+                <select id="selectLbPolicy">
+                    <option value="SPECIALIZED_ROUTING">Specialized Language Routing (C++, Go, Rust, Java, Python)</option>
+                    <option value="ROUND_ROBIN">Round Robin (Cyclic Fair Distribution)</option>
+                    <option value="LEAST_LOAD">Least Load (Lowest Active Concurrency)</option>
+                </select>
+            </div>
+
+            <!-- Dispatch Button -->
+            <button id="btnExecute" class="btn-diagnose" onclick="executeDiagnosis()">
+                Run Distributed Diagnosis
+            </button>
+        </section>
+
+        <!-- Right Panel: Results and Session History -->
+        <section class="panel results-container">
+            <div class="panel-heading">
+                <span class="panel-title">2. Diagnostic Verdict & Telemetry</span>
+                <span id="lblAssignedNode" style="font-size: 0.74rem; color: var(--text-tertiary); font-family: monospace;">Awaiting input</span>
+            </div>
+
+            <!-- Main Verdict Banner -->
+            <div class="verdict-banner" id="verdictBanner">
+                <div class="verdict-label">Analysis Result</div>
+                <div class="verdict-title" id="txtVerdictTitle">System Ready</div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary);" id="txtVerdictSubtitle">
+                    Select a target pathology and click Run Distributed Diagnosis.
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="metrics-columns">
+                <div class="metric-cell">
+                    <div class="metric-cell-title">Confidence</div>
+                    <div class="metric-cell-value" id="valConfidence">—</div>
+                </div>
+                <div class="metric-cell">
+                    <div class="metric-cell-title">Assigned Cube</div>
+                    <div class="metric-cell-value" id="valCubeNode" style="font-size: 0.95rem;">—</div>
+                </div>
+                <div class="metric-cell">
+                    <div class="metric-cell-title">Inference Time</div>
+                    <div class="metric-cell-value" id="valLatency">—</div>
+                </div>
+            </div>
+
+            <!-- Specialized Findings Card -->
+            <div class="findings-card">
+                <div class="findings-title">Clinical Findings</div>
+                <div class="findings-body" id="txtClinicalFindings">
+                    Analytical results will appear here once inference completes across the selected cube node.
+                </div>
+            </div>
+
+            <!-- Tab-Isolated Session History -->
+            <div style="display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.5rem;">
+                <div class="panel-heading" style="border-bottom: none; padding-bottom: 0;">
+                    <span class="panel-title" style="font-size: 0.74rem;">Tab Session History</span>
+                    <button class="btn-link" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;" onclick="resetCurrentSession()">New Session</button>
+                </div>
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Pathology</th>
+                            <th>Verdict</th>
+                            <th>Confidence</th>
+                            <th>Assigned Node</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tblSessionHistory">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 1.5rem;">
+                                No tests executed in this tab yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 1. Tab-Isolated Session Management
+        let currentSessionId = sessionStorage.getItem('clinical_session_id');
+        if (!currentSessionId) {
+            currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36).substring(4);
+            sessionStorage.setItem('clinical_session_id', currentSessionId);
+        }
+
+        let sessionRequestCount = parseInt(sessionStorage.getItem('clinical_req_count') || '0', 10);
+        let sessionHistory = JSON.parse(sessionStorage.getItem('clinical_history') || '[]');
+
+        function updateSessionUI() {
+            document.getElementById('txtSessionId').textContent = currentSessionId.toUpperCase();
+            document.getElementById('txtRequestCount').textContent = sessionRequestCount + (sessionRequestCount === 1 ? ' test' : ' tests');
+            renderSessionHistory();
+        }
+
+        function resetCurrentSession() {
+            currentSessionId = 'sess_' + Math.random().toString(36).substring(2, 9) + '_' + Date.now().toString(36).substring(4);
+            sessionStorage.setItem('clinical_session_id', currentSessionId);
+            sessionRequestCount = 0;
+            sessionHistory = [];
+            sessionStorage.setItem('clinical_req_count', '0');
+            sessionStorage.setItem('clinical_history', '[]');
+            updateSessionUI();
+        }
+
+        function renderSessionHistory() {
+            const tbody = document.getElementById('tblSessionHistory');
+            if (sessionHistory.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; color: var(--text-tertiary); padding: 1.5rem;">No tests executed in this tab yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = sessionHistory.map(item => {
+                let tagHtml = '';
+                if (item.status === 'OUTAGE' || item.status === 'MODEL_UNAVAILABLE') {
+                    tagHtml = '<span class="tag-status tag-indeterminate">INDETERMINATE</span>';
+                } else if (item.isPositive) {
+                    tagHtml = '<span class="tag-status tag-pos">PATHOLOGY</span>';
+                } else {
+                    tagHtml = '<span class="tag-status tag-neg">NORMAL</span>';
+                }
+                const confText = (item.confidence !== null && item.confidence !== undefined) ? `${(item.confidence * 100).toFixed(1)}%` : '—';
+                const nodeText = (item.cube && item.cube !== '—' && item.cube !== 'NONE') 
+                    ? `<code>${item.cube}</code> <span style="font-size:0.72rem;color:var(--text-tertiary);">(${item.language} • ${item.type})</span>` 
+                    : '—';
+                return `
+                    <tr>
+                        <td>${item.time}</td>
+                        <td>${item.pathology}</td>
+                        <td>${tagHtml}</td>
+                        <td>${confText}</td>
+                        <td>${nodeText}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 2. Load Hold-Out Test Cases Catalog
+        let globalCatalog = [];
+
+        async function loadTestCatalog() {
+            try {
+                const res = await fetch('/api/test-catalog');
+                if (res.ok) {
+                    globalCatalog = await res.json();
+                    onModelChanged();
+                } else {
+                    console.error('Failed to load test catalog, HTTP status:', res.status);
+                }
+            } catch (err) {
+                console.error('Connection error while fetching test catalog:', err);
+            }
+        }
+
+        function onModelChanged() {
+            const selectedModel = document.getElementById('selectModel').value;
+            const caseSelect = document.getElementById('selectCase');
+            const filteredCases = globalCatalog.filter(c => c.model_id === selectedModel);
+
+            caseSelect.innerHTML = '';
+            if (filteredCases.length === 0) {
+                caseSelect.innerHTML = '<option value="">No samples available for this model</option>';
+                return;
+            }
+
+            filteredCases.forEach((c, idx) => {
+                const opt = document.createElement('option');
+                opt.value = c.case_id;
+                const isPath = (c.ground_truth || '').includes('PATHOLOGY') || (c.sample_type || '').includes('PATHOLOGY');
+                const tag = isPath ? '[Pathology]' : '[Normal Control]';
+                opt.textContent = `Sample ${idx + 1}: ${tag} ${c.case_title || c.case_id}`;
+                caseSelect.appendChild(opt);
+            });
+
+            onCaseChanged();
+        }
+
+        let activeCaseObject = null;
+
+        function onCaseChanged() {
+            const caseId = document.getElementById('selectCase').value;
+            activeCaseObject = globalCatalog.find(c => c.case_id === caseId);
+
+            const img = document.getElementById('imgScanPreview');
+            const lblLabel = document.getElementById('lblCaseLabel');
+            const lblId = document.getElementById('lblCaseId');
+            const lblCitation = document.getElementById('lblCaseCitation');
+
+            if (activeCaseObject) {
+                // Ensure valid base64 data URI
+                if (activeCaseObject.image_b64) {
+                    img.src = activeCaseObject.image_b64.startsWith('data:') 
+                        ? activeCaseObject.image_b64 
+                        : 'data:image/png;base64,' + activeCaseObject.image_b64;
+                }
+                const isPath = (activeCaseObject.ground_truth || '').includes('PATHOLOGY') || (activeCaseObject.sample_type || '').includes('PATHOLOGY');
+                lblLabel.textContent = `Reference: ${isPath ? 'Confirmed Pathology' : 'Normal Control'}`;
+                lblLabel.style.color = isPath ? '#f87171' : '#34d399';
+                lblId.textContent = `ID: ${activeCaseObject.case_id}`;
+                lblCitation.textContent = `Source: ${activeCaseObject.citation || 'Academic dataset'}`;
+            }
+        }
+
+        // 3. Dispatch Distributed Diagnostic Request
+        async function executeDiagnosis() {
+            if (!activeCaseObject) return;
+
+            const btn = document.getElementById('btnExecute');
+            btn.disabled = true;
+            btn.textContent = 'Processing in Cluster...';
+
+            const selectedModel = document.getElementById('selectModel').value;
+            const lbPolicy = document.getElementById('selectLbPolicy').value;
+
+            const payload = {
+                client_id: "CLI_WEB_WORKSTATION",
+                session_id: currentSessionId,
+                token_auth: "TOKEN_WEB_SECURE_9914",
+                model_id: selectedModel,
+                case_id: activeCaseObject.case_id,
+                load_balancer_policy: lbPolicy,
+                execution_mode: "PARALLEL_DISTRIBUTED"
+            };
+
+            try {
+                const res = await fetch('/api/diagnose', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+                renderDiagnosticResults(data);
+
+                sessionRequestCount++;
+                sessionStorage.setItem('clinical_req_count', sessionRequestCount.toString());
+
+                const isIndeterminate = (data.status === 'OUTAGE' || data.status === 'MODEL_UNAVAILABLE');
+                const isPos = !isIndeterminate && ((data.diagnosis || '').includes('PATOLOGIA') || (data.diagnosis || '').includes('PATHOLOGY'));
+                const histEntry = {
+                    time: new Date().toLocaleTimeString(),
+                    pathology: data.pathology_name || selectedModel,
+                    status: data.status,
+                    isPositive: isPos,
+                    confidence: isIndeterminate ? null : (data.confidence || 0.0),
+                    cube: isIndeterminate ? '—' : (data.assigned_cube || data.worker_node_id || 'CUBE_AUTO'),
+                    language: isIndeterminate ? '—' : (data.cube_language_short || 'Native'),
+                    type: isIndeterminate ? '—' : (data.cube_type || 'General')
+                };
+                sessionHistory.unshift(histEntry);
+                if (sessionHistory.length > 20) sessionHistory.pop();
+                sessionStorage.setItem('clinical_history', JSON.stringify(sessionHistory));
+
+                updateSessionUI();
+            } catch (err) {
+                alert('Connection failure with Central Gateway: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Run Distributed Diagnosis';
+            }
+        }
+
+        function renderDiagnosticResults(result) {
+            const banner = document.getElementById('verdictBanner');
+            const title = document.getElementById('txtVerdictTitle');
+            const sub = document.getElementById('txtVerdictSubtitle');
+            const valConf = document.getElementById('valConfidence');
+            const valCube = document.getElementById('valCubeNode');
+            const valLat = document.getElementById('valLatency');
+            const findings = document.getElementById('txtClinicalFindings');
+            const assignedNodeLbl = document.getElementById('lblAssignedNode');
+
+            if (result.status === "OUTAGE" || result.status === "MODEL_UNAVAILABLE" || (result.error && result.status !== "SUCCESS")) {
+                banner.className = 'verdict-banner indeterminate';
+                title.textContent = 'SERVICE UNAVAILABLE / INDETERMINATE';
+                title.className = 'verdict-title verdict-indeterminate-text';
+                sub.textContent = result.error || 'All AI compute nodes for this pathology are offline or disabled. Calculation cannot be performed.';
+                valConf.textContent = '—';
+                valCube.innerHTML = '—';
+                valLat.textContent = '—';
+                assignedNodeLbl.textContent = 'NO COMPATIBLE NODE';
+                findings.textContent = 'Analytical inference not calculable: 0 compatible nodes online. Please activate at least one compatible node in the orchestration bar above.';
+                return;
+            }
+
+            const isPos = (result.diagnosis || '').includes('PATOLOGIA') || (result.diagnosis || '').includes('PATHOLOGY');
+            banner.className = 'verdict-banner ' + (isPos ? 'pathology' : 'normal');
+
+            if (isPos) {
+                title.textContent = 'PATHOLOGY DETECTED';
+                title.className = 'verdict-title verdict-pathology-text';
+                sub.textContent = `Morphological lesions detected consistent with ${result.pathology_name || 'selected pathology'}.`;
+            } else {
+                title.textContent = 'NORMAL STUDY';
+                title.className = 'verdict-title verdict-normal-text';
+                sub.textContent = `No significant morphological abnormalities found for ${result.pathology_name || 'selected pathology'}.`;
+            }
+
+            valConf.textContent = ((result.confidence || 0) * 100).toFixed(1) + '%';
+            
+            const isFailover = result.is_failover === true;
+            const cubeType = result.cube_type || 'GENERAL';
+            const langShort = result.cube_language_short || result.programming_language || 'Native';
+            valCube.innerHTML = `<div>${result.assigned_cube || 'CUBE'}${isFailover ? ' <span style="font-size:0.68rem;color:#f59e0b;">[FAILOVER]</span>' : ''}</div><div style="font-size:0.72rem;color:var(--text-tertiary);">${langShort} • ${cubeType}</div>`;
+            valLat.textContent = (result.total_roundtrip_ms || result.inference_latency_ms || 0) + ' ms';
+            assignedNodeLbl.textContent = `${result.assigned_cube || 'CUBE'} [${langShort} • ${cubeType}]${isFailover ? ' (Failover)' : ''}`;
+
+            let findingsText = '';
+            if (result.clinical_analysis) {
+                const parts = [];
+                for (const [k, v] of Object.entries(result.clinical_analysis)) {
+                    parts.push(`${k.replace(/_/g, ' ')}: ${v}`);
+                }
+                findingsText = parts.slice(0, 3).join('. ') + '.';
+            }
+            if (!findingsText) {
+                findingsText = `Native 512×512 inference computed by ${result.assigned_cube} in ${result.programming_language}.`;
+            }
+            if (isFailover) {
+                findingsText = `[Quorum Failover: ${result.routing_note || 'Primary node offline, routed to surviving surrogate'}] ${findingsText}`;
+            }
+            findings.textContent = findingsText;
+        }
+
+        // 4. Cluster Node Orchestration & Quorum Consensus
+        let clusterNodesData = [];
+
+        async function loadClusterNodesState() {
+            try {
+                const res = await fetch('/api/load-balancer/status');
+                if (res.ok) {
+                    const data = await res.json();
+                    clusterNodesData = data.nodes || [];
+                    renderNodeControls(data);
+                }
+            } catch (err) {
+                console.warn('Failed to fetch load balancer cluster state:', err);
+            }
+        }
+
+        function renderNodeControls(data) {
+            const badge = document.getElementById('txtQuorumStatus');
+            const alertBox = document.getElementById('outageAlertBanner');
+            const container = document.getElementById('nodeToggleContainer');
+
+            const total = data.total_nodes || 0;
+            const avail = data.available_nodes || 0;
+            const quorumAlive = data.quorum_alive;
+
+            if (avail === 0 || !quorumAlive) {
+                badge.className = 'quorum-badge outage';
+                badge.textContent = `0/${total} ONLINE — QUORUM LOST`;
+                alertBox.style.display = 'block';
+            } else {
+                badge.className = 'quorum-badge';
+                badge.textContent = `${avail}/${total} NODES ONLINE — QUORUM ACTIVE`;
+                alertBox.style.display = 'none';
+            }
+
+            const generalNodes = (data.nodes || []).filter(n => n.cube_type === 'GENERAL');
+            const dedicatedNodes = (data.nodes || []).filter(n => n.cube_type === 'DEDICATED');
+
+            function buildButtons(nodes) {
+                return nodes.map(node => {
+                    const isOnline = node.is_enabled && node.is_healthy;
+                    const statusClass = isOnline ? 'active' : 'disabled';
+                    const nextState = !node.is_enabled;
+                    return `
+                        <button class="node-btn ${statusClass}" 
+                                title="${node.node_id} (Click to ${node.is_enabled ? 'disable' : 'enable'})"
+                                onclick="toggleNode('${node.node_id}', ${nextState})">
+                            <span class="node-led"></span>
+                            <span>${node.language_short}</span>
+                            <span style="opacity:0.35;">|</span>
+                            <span>${node.cube_type}</span>
+                            <span style="opacity:0.35;">|</span>
+                            <span style="font-weight:600;font-size:0.71rem;">${isOnline ? 'Online' : 'Offline'}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            container.innerHTML = `
+                <div class="node-group-sep"><span>General Purpose Cubes (Universal Multi-Model)</span></div>
+                <div class="node-toggle-group" style="margin-bottom: 0.4rem;">
+                    ${buildButtons(generalNodes)}
+                </div>
+                <div class="node-group-sep" style="margin-top: 0.5rem;"><span>Dedicated Specialized Cubes (Pathology Specific)</span></div>
+                <div class="node-toggle-group">
+                    ${buildButtons(dedicatedNodes)}
+                </div>
+            `;
+        }
+
+        async function toggleNode(nodeId, enable) {
+            try {
+                const res = await fetch('/api/load-balancer/toggle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ node_id: nodeId, enabled: enable })
+                });
+                if (res.ok) {
+                    await loadClusterNodesState();
+                }
+            } catch (err) {
+                console.error('Error toggling node:', err);
+            }
+        }
+
+        async function toggleAllNodes(enable) {
+            try {
+                const res = await fetch('/api/load-balancer/toggle-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ enabled: enable })
+                });
+                if (res.ok) {
+                    await loadClusterNodesState();
+                }
+            } catch (err) {
+                console.error('Error toggling all nodes:', err);
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSessionUI();
+            loadTestCatalog();
+            loadClusterNodesState();
+            setInterval(loadClusterNodesState, 5000);
+        });
+    </script>
+</body>
+</html>

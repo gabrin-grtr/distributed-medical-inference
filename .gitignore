@@ -1,0 +1,53 @@
+# AI Cubes — Git Ignore Rules
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Java Compiled Classes
+*.class
+pc3_distributed_system/clients/client_desktop_java/*.class
+pc3_distributed_system/clients/client_desktop_java/client/*.class
+pc3_distributed_system/workers/worker_ia_cube_java/*.class
+pc3_distributed_system/workers/worker_ia_cube_java/worker/*.class
+
+# Compiled C++ & Go Binaries
+pc3_distributed_system/workers/worker_ia_cube_cpp/cpp_worker_cube
+pc3_distributed_system/workers/worker_ia_cube_go/go_worker_cube
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Rust Build Artifacts
+pc3_distributed_system/workers/worker_ia_cube_rust/target/
+pc3_distributed_system/workers/worker_ia_cube_rust/Cargo.lock
+**/target/
+Cargo.lock
+*.cargo-lock
+*.rustc_info.json
+
+# Heavy Training Datasets (Only test catalog and weights are deployed)
+pc3_distributed_system/datasets/academic_raw/
+pc3_distributed_system/datasets/academic_hd_processed/
+pc3_distributed_system/datasets/academic_processed/
+pc3_distributed_system/datasets/real_raw/
+pc3_distributed_system/datasets/real_processed/
+
+# SQLite & Database Runtime State
+*.sqlite
+*.sqlite-journal
+*.db
+*.log
+
+# Environment and Local Config
+.env
+.env.*
+!.env.example
+
+# OS generated files
+.DS_Store
+Thumbs.db

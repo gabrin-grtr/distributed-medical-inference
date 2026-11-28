@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#111215"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AI Cubes"
+                    android:textColor="#F3F4F6"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Clinical Mobile Workstation"
+                    android:textColor="#9CA3AF"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvSessionId"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="#21232B"
+                android:paddingLeft="8dp"
+                android:paddingRight="8dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:text="SESS-INIT"
+                android:textColor="#34D399"
+                android:textSize="11sp"
+                android:fontFamily="monospace" />
+        </LinearLayout>
+
+        <!-- Connection Endpoint Presets -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <Button
+                android:id="@+id/btnPresetCloud"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Local (HTTP 8080)"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:backgroundTint="#2563EB"
+                android:layout_marginEnd="4dp" />
+
+            <Button
+                android:id="@+id/btnPresetLocalTcp"
+                android:layout_width="0dp"
+                android:layout_height="38dp"
+                android:layout_weight="1"
+                android:text="Local (TCP 9000)"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:backgroundTint="#374151"
+                android:layout_marginStart="4dp" />
+        </LinearLayout>
+
+        <!-- Gateway Host and Port Configuration -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <EditText
+                android:id="@+id/etHost"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2.2"
+                android:text="http://10.0.2.2"
+                android:hint="Gateway Host / URL"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6B7280"
+                android:background="#18191F"
+                android:padding="10dp"
+                android:textSize="12sp"
+                android:layout_marginEnd="6dp" />
+
+            <EditText
+                android:id="@+id/etPort"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="0.8"
+                android:text="8080"
+                android:hint="Port"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6B7280"
+                android:background="#18191F"
+                android:padding="10dp"
+                android:textSize="12sp"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <!-- RabbitMQ Topic / Routing Queue Configuration -->
+        <EditText
+            android:id="@+id/etTopic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="cola_modelo_top10"
+            android:hint="RabbitMQ Queue / Topic"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6B7280"
+            android:background="#18191F"
+            android:padding="10dp"
+            android:textSize="12sp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- 1. Pathology Selection -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1. TARGET CLINICAL PATHOLOGY (10 MODELS)"
+            android:textColor="#9CA3AF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spinnerPathology"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="#18191F"
+            android:layout_marginBottom="10dp" />
+
+        <!-- 2. Test Case Selection (Hold-Out Samples per Disease) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="2. CANONICAL VERIFICATION CASE (HOLD-OUT)"
+            android:textColor="#9CA3AF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spinnerTestCase"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:background="#18191F"
+            android:layout_marginBottom="10dp" />
+
+        <!-- Case Metadata Summary Card -->
+        <LinearLayout
+            android:id="@+id/layoutCaseMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#18191F"
+            android:padding="10dp"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvCaseMetaType"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="[CONFIRMED PATHOLOGY (POSITIVE)]"
+                    android:textColor="#F87171"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCaseMetaId"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="ID: —"
+                    android:textColor="#6B7280"
+                    android:textSize="10sp"
+                    android:fontFamily="monospace" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvCaseMetaCitation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Source: Academic peer-reviewed clinical dataset"
+                android:textColor="#9CA3AF"
+                android:textSize="10sp"
+                android:textStyle="italic"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Scan Preview Frame (512x512 HD) -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:background="#090A0C"
+            android:layout_marginBottom="12dp">
+
+            <ImageView
+                android:id="@+id/ivScanPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="8dp"
+                android:background="#18191F"
+                android:padding="4dp"
+                android:text="512×512 HD CANONICAL"
+                android:textColor="#D1D5DB"
+                android:textSize="10sp"
+                android:fontFamily="monospace" />
+        </FrameLayout>
+
+        <!-- Load Balancer Policy Selection -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="LOAD BALANCER ROUTING POLICY"
+            android:textColor="#9CA3AF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <Spinner
+            android:id="@+id/spinnerLbPolicy"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="#18191F"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Diagnose Button -->
+        <Button
+            android:id="@+id/btnDiagnose"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="RUN DISTRIBUTED DIAGNOSIS"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="13sp"
+            android:backgroundTint="#10B981"
+            android:layout_marginBottom="14dp" />
+
+        <!-- Diagnostic Verdict Card -->
+        <LinearLayout
+            android:id="@+id/layoutVerdict"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#18191F"
+            android:padding="14dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:id="@+id/tvVerdictLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CLINICAL ANALYSIS RESULT"
+                android:textColor="#6B7280"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvVerdictTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="System Ready"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:layout_marginTop="2dp"
+                android:layout_marginBottom="2dp" />
+
+            <TextView
+                android:id="@+id/tvVerdictSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Select a target pathology and canonical case to begin analysis."
+                android:textColor="#9CA3AF"
+                android:textSize="11sp"
+                android:layout_marginBottom="10dp" />
+
+            <!-- Metrics Row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="#21232B"
+                    android:padding="8dp"
+                    android:layout_marginEnd="4dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="CONFIDENCE"
+                        android:textColor="#6B7280"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvConfidence"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textColor="#F3F4F6"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.6"
+                    android:orientation="vertical"
+                    android:background="#21232B"
+                    android:padding="8dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginEnd="4dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ASSIGNED CUBE"
+                        android:textColor="#6B7280"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvNodeAssigned"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textColor="#34D399"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:background="#21232B"
+                    android:padding="8dp"
+                    android:layout_marginStart="4dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="LATENCY"
+                        android:textColor="#6B7280"
+                        android:textSize="9sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvLatency"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textColor="#F3F4F6"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Clinical Findings Card -->
+        <LinearLayout
+            android:id="@+id/layoutFindings"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#18191F"
+            android:padding="12dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="CLINICAL FINDINGS &amp; OBSERVATIONS"
+                android:textColor="#9CA3AF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/tvFindingsBody"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Analytical results will appear here once inference completes across the selected cube node."
+                android:textColor="#F3F4F6"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Live Log Console -->
+        <TextView
+            android:id="@+id/tvConsole"
+            android:layout_width="match_parent"
+            android:layout_height="100dp"
+            android:background="#090A0C"
+            android:padding="10dp"
+            android:textColor="#10B981"
+            android:textSize="11sp"
+            android:fontFamily="monospace"
+            android:text="[Ready] Mobile workstation initialized.\n" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,148 @@
+digraph DistributedArchitecture {
+    graph [
+        rankdir=LR,
+        compound=true,
+        newrank=true,
+        nodesep=0.38,
+        ranksep=0.85,
+        fontname="Liberation Sans, Helvetica, Arial, sans-serif",
+        fontsize=14,
+        bgcolor="#ffffff",
+        dpi=300
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Liberation Sans, Helvetica, Arial, sans-serif",
+        fontsize=11,
+        penwidth=1.5,
+        margin="0.22,0.14"
+    ];
+
+    edge [
+        fontname="Liberation Sans, Helvetica, Arial, sans-serif",
+        fontsize=9.5,
+        penwidth=1.6
+    ];
+
+    // =========================================================================
+    // Tier 1: Client Terminals (Left)
+    // =========================================================================
+    subgraph cluster_t1 {
+        label="TIER 1: CLIENTS\n(Presentation Layer)";
+        style="rounded,filled";
+        fillcolor="#f8fafc";
+        color="#cbd5e1";
+        fontsize=12;
+        fontcolor="#1e293b";
+
+        cli_web [label="Web Workstation\n(Native HTTP Sockets)", fillcolor="#eff6ff", color="#3b82f6"];
+        cli_pc  [label="PC Desktop Client\n(Raw TCP · Tkinter / Java)", fillcolor="#eef2ff", color="#6366f1"];
+        cli_mob [label="Android Mobile Client\n(Raw TCP · Kotlin Coroutines)", fillcolor="#f5f3ff", color="#8b5cf6"];
+    }
+
+    // =========================================================================
+    // Tier 2: Central Gateway & Dynamic Load Balancer
+    // =========================================================================
+    subgraph cluster_t2 {
+        label="TIER 2: CENTRAL GATEWAY\n(Ingestion & Dynamic Balancing)";
+        style="rounded,filled";
+        fillcolor="#f0fdf4";
+        color="#86efac";
+        fontsize=12;
+        fontcolor="#166534";
+
+        gw_http [label="Native HTTP Server\n(Stream REST Sockets)", fillcolor="#ffffff", color="#22c55e"];
+        gw_tcp  [label="TCP Socket Server\n(Raw Stream · Thread Pool)", fillcolor="#ffffff", color="#22c55e"];
+        gw_lb   [label="Dynamic Load Balancer\n(Affinity / Round-Robin / Least-Load)", fillcolor="#dcfce7", color="#16a34a", penwidth=2.2];
+    }
+
+    // =========================================================================
+    // Tier 3: Messaging Middleware & Security
+    // =========================================================================
+    subgraph cluster_t3 {
+        label="TIER 3: MESSAGING MIDDLEWARE\n(AMQP Broker & Security)";
+        style="rounded,filled";
+        fillcolor="#fff7ed";
+        color="#fdba74";
+        fontsize=12;
+        fontcolor="#9a3412";
+
+        mid_sec [label="Security Validation Worker\nToken Validation (cola_validacion)", fillcolor="#ffffff", color="#f59e0b"];
+        mid_rmq [label="RabbitMQ 3.12 Message Broker\nAMQP 0-9-1 Decoupled Task & Reply Queues", fillcolor="#ffedd5", color="#ea580c", penwidth=2.2];
+        mid_pw  [label="Persistence Logging Worker\nAsync Ingestion (cola_persistencia)", fillcolor="#ffffff", color="#c2410c"];
+    }
+
+    // =========================================================================
+    // Tier 4: Distributed AI Compute Cubes (Left of Tier 5)
+    // =========================================================================
+    subgraph cluster_t4 {
+        label="TIER 4: AI COMPUTE CUBES\n(Multi-Language Engines)";
+        style="rounded,filled";
+        fillcolor="#f8fafc";
+        color="#cbd5e1";
+        fontsize=12;
+        fontcolor="#1e293b";
+
+        cube_py   [label="Python 3.14 Cubes (2 Gen + 2 Ded)\nAMQP RPC · Pulmonary & Melanoma", fillcolor="#eff6ff", color="#3b82f6"];
+        cube_cpp  [label="C++17 OpenMP Cubes (2 Gen + 2 Ded)\nTCP Sockets · SIMD Glioma & Fracture", fillcolor="#f0f9ff", color="#0ea5e9"];
+        cube_go   [label="Go 1.22 Cubes (2 Gen + 2 Ded)\nTCP Sockets · Goroutines Lens Path.", fillcolor="#ecfdf5", color="#10b981"];
+        cube_rust [label="Rust 2021 Cubes (2 Gen + 2 Ded)\nTCP Sockets · Safe Threads Retinopathy", fillcolor="#fffbeb", color="#f59e0b"];
+        cube_java [label="Java 25 Cubes (2 Gen + 2 Ded)\nTCP Sockets · ThreadPool Carcinoma", fillcolor="#fdf2f8", color="#ec4899"];
+    }
+
+    // =========================================================================
+    // Tier 5: Multi-Database Distributed Persistence (Right of Tier 4)
+    // =========================================================================
+    subgraph cluster_t5 {
+        label="TIER 5: MULTI-DATABASE PERSISTENCE\n(Storage)";
+        style="rounded,filled";
+        fillcolor="#f0f9ff";
+        color="#7dd3fc";
+        fontsize=12;
+        fontcolor="#0369a1";
+
+        db_mariadb  [label="MariaDB 10.11 (Security DB2)\nAuthorized Client Tokens & Security Audits", fillcolor="#ffffff", color="#f59e0b"];
+        db_postgres [label="PostgreSQL 15 (Diagnostics DB1)\nClinical Diagnostic History & Telemetry", fillcolor="#ffffff", color="#0284c7"];
+        db_sqlite   [label="SQLite 3 (Telemetry DB3)\nNode Heartbeats & Operational Logs", fillcolor="#ffffff", color="#64748b"];
+    }
+
+    // Strict vertical alignment per tier
+    { rank=same; cli_web; cli_pc; cli_mob; }
+    { rank=same; gw_http; gw_tcp; gw_lb; }
+    { rank=same; mid_sec; mid_rmq; mid_pw; }
+    { rank=same; cube_py; cube_cpp; cube_go; cube_rust; cube_java; }
+    { rank=same; db_mariadb; db_postgres; db_sqlite; }
+
+    // Tier 1 -> Tier 2
+    cli_web:e -> gw_http:w [color="#3b82f6", label=" HTTP Socket"];
+    cli_pc:e  -> gw_tcp:w  [color="#6366f1", label=" Raw TCP"];
+    cli_mob:e -> gw_tcp:w  [color="#8b5cf6", label=" Raw TCP"];
+
+    gw_http:e -> gw_lb:w [color="#22c55e", style=dashed];
+    gw_tcp:e  -> gw_lb:w [color="#22c55e", style=dashed];
+
+    // Tier 2 -> Tier 3
+    gw_lb:e -> mid_sec:w [dir=both, color="#f59e0b", label=" Validate RPC"];
+    gw_lb:e -> mid_rmq:w [dir=both, color="#ea580c", label=" AMQP Task/Reply"];
+    gw_lb:e -> mid_pw:w  [color="#c2410c", label=" Async Events"];
+
+    // Tier 3 -> Tier 4
+    mid_rmq:e -> cube_py:w   [dir=both, color="#3b82f6", label=" AMQP (cola_modelo)"];
+    mid_rmq:e -> cube_cpp:w  [color="#0ea5e9", label=" TCP Dispatch"];
+    mid_rmq:e -> cube_go:w   [color="#10b981", label=" TCP Dispatch"];
+    mid_rmq:e -> cube_rust:w [color="#f59e0b", label=" TCP Dispatch"];
+    mid_rmq:e -> cube_java:w [color="#ec4899", label=" TCP Dispatch"];
+
+    // Tier 4 -> Tier 5
+    cube_py:e   -> db_postgres:w [color="#0284c7"];
+    cube_cpp:e  -> db_postgres:w [color="#0284c7"];
+    cube_go:e   -> db_postgres:w [color="#0284c7", label=" Diagnostic Log Commit (PostgreSQL)"];
+    cube_rust:e -> db_postgres:w [color="#0284c7"];
+    cube_java:e -> db_postgres:w [color="#0284c7"];
+
+    // Direct peripheral connections for Security and Telemetry
+    mid_sec:e -> db_mariadb:w [dir=both, color="#f59e0b", label=" MySQL Wire"];
+    mid_pw:e  -> db_sqlite:w  [color="#64748b", label=" POSIX IO"];
+}

@@ -1,0 +1,97 @@
+services:
+  # Central Asynchronous Middleware Broker
+  rabbitmq_middleware:
+    image: rabbitmq:3-management-alpine
+    container_name: pc3_rabbitmq_broker
+    hostname: rabbitmq-broker
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 8s
+      timeout: 5s
+      retries: 5
+    networks:
+      pc3_network:
+        ipv4_address: 172.30.0.10
+
+  # Database 1: PostgreSQL 15 (Alpine Linux - Primary Clinical Data Store)
+  postgres_bd1:
+    image: postgres:15-alpine
+    container_name: pc3_postgres_bd1
+    hostname: nodo-bd1-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bd1_diagnostics}
+      POSTGRES_USER: ${POSTGRES_USER:-admin_pg}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_postgres}
+    volumes:
+      - ./database_scripts/01_bd1_postgres.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_pg -d bd1_diagnostics"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      pc3_network:
+        ipv4_address: 172.30.0.20
+
+  # Database 2: MariaDB 10.11 (Debian-based - Client Authorization & Catalog)
+  mariadb_bd2:
+    image: mariadb:10.11
+    container_name: pc3_mariadb_bd2
+    hostname: nodo-bd2-mariadb
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: ${MARIADB_DB:-bd2_validation}
+      MYSQL_USER: ${MARIADB_USER:-admin_maria}
+      MYSQL_PASSWORD: ${MARIADB_PASS:-changeme_mariadb}
+      MYSQL_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-changeme_mariadb_root}
+    volumes:
+      - ./database_scripts/02_bd2_mariadb.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 8s
+      timeout: 5s
+      retries: 5
+    networks:
+      pc3_network:
+        ipv4_address: 172.30.0.30
+
+  # Distributed Node 3 (Debian Linux OS): C# .NET 8 Validation Worker
+  debian_node3_csharp:
+    image: mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim
+    container_name: pc3_debian_worker_csharp
+    hostname: nodo-debian-csharp
+    working_dir: /app
+    volumes:
+      - ../workers/worker_validation_csharp:/app
+    environment:
+      RABBITMQ_HOST: rabbitmq_middleware
+      MARIADB_HOST: mariadb_bd2
+      MARIADB_PORT: 3306
+      MARIADB_DB: ${MARIADB_DB:-bd2_validation}
+      MARIADB_USER: ${MARIADB_USER:-admin_maria}
+      MARIADB_PASS: ${MARIADB_PASS:-changeme_mariadb}
+    command: bash -c "dotnet run"
+    depends_on:
+      rabbitmq_middleware:
+        condition: service_healthy
+      mariadb_bd2:
+        condition: service_healthy
+    networks:
+      pc3_network:
+        ipv4_address: 172.30.0.40
+
+networks:
+  pc3_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16
