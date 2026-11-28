@@ -1,6 +1,6 @@
 # AI Cubes Distributed Inference System
 
-A multi-tier distributed medical image inference platform designed to demonstrate concurrent programming, asynchronous message passing, dynamic load balancing, and consensus-based fault tolerance. This project is one of the projects developed for the Concurrent and Distributed Programming course in the Computer Science program at the Faculty of Science, Universidad Nacional de Ingeniería.
+A multi-tier distributed medical image inference platform designed to demonstrate concurrent programming, asynchronous message passing, dynamic load balancing, and consensus-based fault tolerance. This project is one of the projects developed for the Concurrent and Distributed Programming course in the Computer Science program at the Faculty of Science, Universidad Nacional de Ingeniería (Perú).
 
 ## Architecture Overview
 
